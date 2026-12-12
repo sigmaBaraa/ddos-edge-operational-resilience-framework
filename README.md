@@ -1,70 +1,62 @@
-# Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power
+# Operational Resilience of Lightweight Machine Learning for Edge DDoS Detection
 
-This repository provides the reproducible search metadata, verified bibliographic register, evidence extraction matrix, analytical verification scripts, discrete-time simulation cross-checks, verified output artifacts, and vector source figures accompanying the manuscript:
+Supplementary research materials, search records, evidence matrices, analytical verification scripts, numerical outputs, and vector figures accompanying the manuscript:
 
-> **Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen’s Infrastructure** (Version 2.1)  
-> Authors: Al-Baraa Abdulqhani Ghurab\*, Ahmed Sami Hizam Al-Matari, Muhib Nabil Ahmed Al-Wesabi, Abdulrahman Khaldon Abdulrazzaq Anaam  
-> Affiliation: Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen  
-> Source Repository: https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework  
-> Archival DOI (Zenodo `v2.1.0`): https://doi.org/10.5281/zenodo.25117098
+> **Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen’s Infrastructure**  
+> Al-Baraa Abdulqhani Ghurab\*, Ahmed Sami Hizam Al-Matari, Muhib Nabil Ahmed Al-Wesabi, Abdulrahman Khaldon Abdulrazzaq Anaam  
+> Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen  
+> Repository: https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework  
+> Archival DOI (`v2.2.0`): https://doi.org/10.5281/zenodo.25121368 (Concept DOI: https://doi.org/10.5281/zenodo.25117097)
 
-## Repository Structure
+## Package Contents
 
 ```text
 .
 ├── README.md
-├── LICENSE-CODE                                   # MIT License for Python scripts
-├── LICENSE-DATA-DOCS                              # CC BY 4.0 License for curated CSVs, outputs, SVGs, docs
-├── CITATION.cff                                   # Citation File Format (CFF 1.2.0) metadata
-├── .zenodo.json                                   # Zenodo GitHub archival metadata
+├── LICENSE-CODE                        # MIT License for Python scripts
+├── LICENSE-DATA-DOCS                   # CC BY 4.0 License for curated CSVs, results, SVGs, and documentation
+├── CITATION.cff                        # Standardized citation metadata
+├── .zenodo.json                        # Archival deposit metadata
 ├── .gitignore
-├── code/
-│   ├── requirements.txt                           # Runtime dependencies (SymPy >= 1.12)
-│   ├── verify_capacity_v2_1.py                    # Analytical proofs & V2.1 parameter checks (Eqs. 1–9)
-│   └── independent_event_sim_check_v2_1.py        # Independent dt=0.1 s event-simulator cross-check
 ├── data/
-│   ├── search_log.csv                             # Database query strings, timestamps, filters & hit counts
-│   ├── exploratory_search_pool_7002_metadata.csv  # Bibliographic metadata for 7,002 exploratory records (no abstracts)
-│   ├── fulltext_access_triage_log.csv             # 40 pre-consolidation full-text triage/access-attempt records
-│   ├── bibliographic_register_v2.1.csv            # Verified 53-source register matching Manuscript Refs [1–53]
-│   └── evidence_extraction_matrix_v2.1.csv        # Extracted evidence & verified source locators ([1–53])
-├── outputs/
-│   ├── verify_capacity_v2_1_output.json           # Machine-verified JSON outputs matching manuscript numbers
-│   └── independent_event_sim_output_v2_1.json     # Event-simulator cross-check results (0 mismatches)
+│   ├── search_strategy.csv             # Database search queries, dates, filters, and retrieval counts
+│   ├── exploratory_records.csv         # Non-abstract bibliographic metadata for 7,002 candidate records
+│   ├── included_sources.csv            # Final 53 sources cited in the review (with full-text/abstract access level)
+│   └── evidence_matrix.csv             # Extracted evidence, operational coverage, limits, and primary locators
+├── code/
+│   ├── requirements.txt                # Python dependencies (SymPy >= 1.12)
+│   ├── analytical_model.py             # Symbolic proofs and numerical checks for Eqs. (1)-(9)
+│   └── discrete_time_check.py          # Independent 0.1 s step simulation cross-checking closed forms
+├── results/
+│   ├── analytical_checks.json          # Verified closed-form and cohort-balance numerical outputs
+│   └── simulation_crosschecks.json     # Step-simulation vs closed-form comparison summary
 └── figures/
-    ├── generate_figures.py                        # Reproducible SVG/PNG figure generator aligned with V2.1
-    ├── Figure_1.svg                               # Two-tier resilient edge DDoS architecture (vector source)
-    └── Figure_2.svg                               # Compound outage state timeline and backlog trajectory (vector)
+    ├── generate_figures.py             # Vector figure generator driven by results/analytical_checks.json
+    ├── figure1_architecture.svg        # Two-tier operational resilience architecture (Figure 1)
+    └── figure2_outage_timeline.svg     # Compound outage timeline and queue backlog curve (Figure 2)
 ```
 
-## Scope, Exclusions, and Transparency
+## Scope and Licensing Notes
 
-1. **No empirical detector experiment or field capture dataset is claimed or distributed.** As stated in the manuscript, this work is a structured review combined with a conceptual framework, analytical resilience formulation, and proposed evaluation protocol. All numerical calculations verify analytical equations against illustrative baseline parameters.
-2. **Copyrighted third-party materials are excluded.** Full-text publisher PDFs/HTML files, raw Elsevier/IEEE/OpenAlex/Semantic Scholar API dumps, and copyrighted article abstracts (`IEEE Xplore`, `ScienceDirect`, `SpringerLink`, `ACM DL`) are excluded to respect publisher terms of service and copyright. `data/exploratory_search_pool_7002_metadata.csv` preserves only non-copyrightable bibliographic routing metadata (`record_id`, `title`, `authors`, `year`, `doi`, `url`, `source_ids`, `source_type`, `duplicate_group`, `provisional_triage`, `fulltext_access_status`).
-3. **Screening provenance is disclosed faithfully.** Consistent with Section 2.2 of the manuscript, the 7,002 preliminary candidates served only as an exploratory discovery pool rather than a dual-reviewer PRISMA screening pipeline; uncompleted independent dual-reviewer fields are preserved as empty (`""`) rather than backfilled. Final source selection across Streams 1–5 (`n = 53`) is documented directly in `data/bibliographic_register_v2.1.csv` and `data/evidence_extraction_matrix_v2.1.csv`.
+- **Conceptual and analytical scope:** No live detector implementation, model training, hardware fault-injection testbed, or branch traffic dataset is distributed. Numerical checks verify mathematical identities and illustrative baseline parameters from Section 4.3 and Section 5.2 of the manuscript.
+- **Third-party copyright boundaries:** Publisher-owned full texts, raw search API dumps, and copyrighted article abstracts are excluded. `data/exploratory_records.csv` contains bibliographic routing identifiers (`record_id`, `title`, `authors`, `year`, `doi`, `url`, `query_ids`) only.
+- **Source appraisal transparency:** `data/included_sources.csv` documents which of the 53 included sources were evaluated in full (`full_text`, `n = 47`) versus from official bibliographic and published abstract records (`abstract_only`, `n = 6`), matching Section 2.3 of the manuscript.
+- **Dual licensing:** Code files under `code/` and `figures/generate_figures.py` are released under the **MIT License** ([`LICENSE-CODE`](LICENSE-CODE)). Original curated tables, verification outputs, vector figures, and documentation are released under **CC BY 4.0** ([`LICENSE-DATA-DOCS`](LICENSE-DATA-DOCS)). Factual bibliographic identifiers remain metadata of their respective indexing services and standards bodies.
 
-## Reproducibility Quickstart
+## Reproduction Instructions
 
-Requires Python 3.10+ and `sympy>=1.12`:
+Requires Python 3.10+ and `sympy >= 1.12`:
 
 ```bash
 pip install -r code/requirements.txt
-python code/verify_capacity_v2_1.py
-python code/independent_event_sim_check_v2_1.py
+python code/analytical_model.py
+python code/discrete_time_check.py
 ```
 
-Both scripts run without absolute path assumptions and regenerate `outputs/verify_capacity_v2_1_output.json` and `outputs/independent_event_sim_output_v2_1.json`. All SymPy symbolic checks, single-node boundary/regression assertions (including capped 4-site water-filling `4,096 s`, flash-write framing sensitivity `h = 128 B`, and cohort reconciliation `88/95 = 92.6%`), and `dt = 0.1 s` discrete-time simulation cross-checks must pass with exit code `0`.
-
-To regenerate vector SVGs from `outputs/verify_capacity_v2_1_output.json`:
+Both scripts execute using repository-relative paths and regenerate `results/analytical_checks.json` and `results/simulation_crosschecks.json` with exit code `0`. Vector diagrams can be regenerated from `results/analytical_checks.json` via:
 
 ```bash
 python figures/generate_figures.py
 ```
 
-## Licensing
-
-This repository uses dual open licensing tailored to artifact type:
-
-- **Code** (`code/*.py`, `figures/generate_figures.py`): **MIT License** — see [`LICENSE-CODE`](LICENSE-CODE).
-- **Original Data, Outputs, Figures, and Documentation** (`data/*.csv`, `outputs/*`, `figures/*.svg`, `README.md`): **Creative Commons Attribution 4.0 International (CC BY 4.0)** — see [`LICENSE-DATA-DOCS`](LICENSE-DATA-DOCS).
-- **Third-Party Metadata Notice**: Bibliographic identifiers listed in `data/` remain factual metadata from their respective scholarly indexes and standards organizations.
+Rasterizing SVG diagrams to PNG additionally requires `pymupdf >= 1.24.0` and `pillow >= 10.0.0` (`python figures/generate_figures.py --png-dir <output_dir>`).

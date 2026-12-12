@@ -30,7 +30,7 @@
   <rect x="514" y="226" width="236" height="92" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
   <text x="632.0" y="248.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.4" font-weight="bold" fill="#1E3A8A">Alert Admission &amp; Coalescing</text>
   <text x="632.0" y="266.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="normal" fill="#1E293B">Fixed key and output limits</text>
-  <text x="554.5" y="282.0" text-anchor="start" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="normal" fill="#1E293B">Priority classes &amp; reserved Q<tspan dy="2.5" font-size="7.3">h</tspan><tspan dy="-2.5"></tspan></text>
+  <text x="569.5" y="282.0" text-anchor="start" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="normal" fill="#1E293B">Separate health quota Q<tspan dy="2.5" font-size="7.3">h</tspan><tspan dy="-2.5"></tspan></text>
   <text x="632.0" y="298.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="normal" fill="#1E293B">Count merged and suppressed alerts</text>
   <rect x="252" y="352" width="222" height="104" rx="7" fill="#EEF2F6" stroke="#475569" stroke-width="1.6"/>
   <text x="363.0" y="373.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A">Read-Only OS and</text>
@@ -199,10 +199,10 @@
   <text x="218.0" y="355.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="bold" fill="#991B1B" transform="rotate(-90 218.0 355.0)">Backpressure &amp; resource isolation (cgroups)</text>
   <polyline points="750.0,388.0 841.0,388.0 841.0,148.0 924.5,148.0" fill="none" stroke="#0F766E" stroke-width="2.2"/>
   <polygon points="930.0,148.0 921.5,152.1 921.5,143.9" fill="#0F766E"/>
-  <rect x="790" y="220" width="102" height="58" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
-  <text x="841.0" y="236.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="bold" fill="#0F5257">mTLS Replay</text>
-  <text x="841.0" y="251.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="bold" fill="#0F5257">+ Durable</text>
-  <text x="809.2" y="266.0" text-anchor="start" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="bold" fill="#0F5257">ACK (cap c<tspan dy="2.5" font-size="7.1">i</tspan><tspan dy="-2.5"></tspan>)</text>
+  <rect x="786" y="220" width="110" height="58" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="841.0" y="236.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="bold" fill="#0F5257">mTLS Replay</text>
+  <text x="841.0" y="251.0" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="bold" fill="#0F5257">+ Durable</text>
+  <text x="796.1" y="266.0" text-anchor="start" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.8" font-weight="bold" fill="#0F5257">ACK (rate c<tspan dy="2.5" font-size="7.0">i</tspan><tspan dy="-2.5"></tspan> ≤ u<tspan dy="2.5" font-size="7.0">i</tspan><tspan dy="-2.5"></tspan>)</text>
   <line x1="932.0" y1="426.0" x2="925.5" y2="426.0" stroke="#1E3A5F" stroke-width="1.7"/>
   <line x1="921.5" y1="426.0" x2="915.0" y2="426.0" stroke="#1E3A5F" stroke-width="1.7"/>
   <line x1="911.0" y1="426.0" x2="904.5" y2="426.0" stroke="#1E3A5F" stroke-width="1.7"/>

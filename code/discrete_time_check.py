@@ -1,11 +1,6 @@
 """
-Independent Reference Verification: Discrete-Time Event Simulator (dt = 0.1 s)
-cross-checking all closed-form single-node and multi-node water-filling equations
-in verify_capacity_v2_1.py.
-
-Steps time explicitly with bounded-capacity clamping, overflow accounting,
-power/boot masks, synchronization pause T_sync, and both uncapped and
-per-site-capped multi-node collector water-filling.
+Independent Discrete-Time Step Simulation Cross-Check (dt = 0.1 s)
+validating single-node and multi-node closed-form expressions in analytical_model.py.
 """
 from __future__ import annotations
 
@@ -14,7 +9,7 @@ import math
 from pathlib import Path
 from typing import Optional, Sequence
 
-from verify_capacity_v2_1 import (
+from analytical_model import (
     KIB,
     MIB,
     allocate_water_filling_rates,
@@ -111,8 +106,8 @@ if __name__ == "__main__":
         ("S_1h_64KiBs", dict(B0=B0, wan_duration=3600, unpowered_ivs=[], boot_ivs=[], r_out=10, T_sync=0, r_sync=10, r_drain=10, c_delivery=64*KIB)),
         ("S_1h_16KiBs", dict(B0=B0, wan_duration=3600, unpowered_ivs=[], boot_ivs=[], r_out=10, T_sync=0, r_sync=10, r_drain=10, c_delivery=16*KIB)),
         ("S_compound_38m_sync120", dict(B0=B0, wan_duration=3600, unpowered_ivs=[(-600,-300),(1200,2400)], boot_ivs=[(2400,2520)], r_out=10, T_sync=120, r_sync=10, r_drain=10, c_delivery=64*KIB)),
-        ("S_zeroB0_sync120_regression", dict(B0=0, wan_duration=0, unpowered_ivs=[], boot_ivs=[], r_out=0, T_sync=120, r_sync=10, r_drain=10, c_delivery=64*KIB)),
-        ("S_sync_overflow_regression", dict(B0=47.5*MIB, wan_duration=0, unpowered_ivs=[], boot_ivs=[], r_out=0, T_sync=300, r_sync=10, r_drain=10, c_delivery=64*KIB)),
+        ("S_zeroB0_sync120", dict(B0=0, wan_duration=0, unpowered_ivs=[], boot_ivs=[], r_out=0, T_sync=120, r_sync=10, r_drain=10, c_delivery=64*KIB)),
+        ("S_sync_overflow", dict(B0=47.5*MIB, wan_duration=0, unpowered_ivs=[], boot_ivs=[], r_out=0, T_sync=300, r_sync=10, r_drain=10, c_delivery=64*KIB)),
         ("S_outage_overflow_4h", dict(B0=B0, wan_duration=14400, unpowered_ivs=[], boot_ivs=[], r_out=10, T_sync=60, r_sync=10, r_drain=5, c_delivery=64*KIB)),
         ("S_128kbps_eff", dict(B0=B0, wan_duration=3600, unpowered_ivs=[], boot_ivs=[], r_out=10, T_sync=0, r_sync=10, r_drain=10, c_delivery=0.128e6/8*0.70)),
     ]
@@ -140,13 +135,11 @@ if __name__ == "__main__":
             "match": True,
         })
 
-    # Uncapped 4-node water-filling cross-check
     wf_ana, ok = water_filling_multinode_drain([5*MIB, 10*MIB, 15*MIB, 20*MIB], [5120.0]*4, 64*KIB)
     wf_sim = simulate_multinode_waterfill([5*MIB, 10*MIB, 15*MIB, 20*MIB], [5120.0]*4, 64*KIB)
     wf_max_err = max(abs(a - b) for a, b in zip(wf_ana, wf_sim))
     assert ok and wf_max_err < 0.25, f"Uncapped water-filling mismatch: {wf_max_err}"
 
-    # Capped 4-node water-filling cross-check (u_4 = 10 KiB/s -> 4,096.0 s)
     caps = [math.inf, math.inf, math.inf, 10*KIB]
     wf_cap_ana, cap_ok = water_filling_multinode_drain([5*MIB, 10*MIB, 15*MIB, 20*MIB], [5120.0]*4, 64*KIB, site_caps=caps)
     wf_cap_sim = simulate_multinode_waterfill([5*MIB, 10*MIB, 15*MIB, 20*MIB], [5120.0]*4, 64*KIB, site_caps=caps)
@@ -163,9 +156,9 @@ if __name__ == "__main__":
         "multinode_capped_max_err_s": round(wf_cap_err, 5),
         "all_crosschecks_passed": True,
     }
-    out_path = Path(__file__).resolve().parent.parent / "outputs" / "independent_event_sim_output_v2_1.json"
+    out_path = Path(__file__).resolve().parent.parent / "results" / "simulation_crosschecks.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
-    print(f"\nINDEPENDENT V2.1 EVENT-SIMULATOR CROSS-CHECK PASSED -> {out_path}")
+    print(f"\nDISCRETE-TIME CROSS-CHECKS PASSED -> {out_path}")

@@ -28,7 +28,7 @@
       "match": true
     },
     {
-      "scenario": "S_zeroB0_sync120_regression",
+      "scenario": "S_zeroB0_sync120",
       "ana_B_reconn_MiB": 0.0,
       "sim_B_reconn_MiB": 0.0,
       "ana_total_rec_s": 130.17,
@@ -37,7 +37,7 @@
       "match": true
     },
     {
-      "scenario": "S_sync_overflow_regression",
+      "scenario": "S_sync_overflow",
       "ana_B_reconn_MiB": 47.5,
       "sim_B_reconn_MiB": 47.5,
       "ana_total_rec_s": 1133.08,

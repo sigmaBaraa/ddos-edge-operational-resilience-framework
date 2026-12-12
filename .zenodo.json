@@ -1,11 +1,11 @@
 {
-  "title": "Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power (Manuscript V2.1)",
+  "title": "Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power",
   "upload_type": "software",
-  "version": "v2.1.0",
+  "version": "v2.2.0",
   "publication_date": "2026-12-12",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "description": "Reproducibility and analytical verification package accompanying the RUJBAS structured review and conceptual framework manuscript 'Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen's Infrastructure' (Version 2.1). Contains database search query logs, non-abstract metadata for the 7,002 preliminary exploratory candidates, the verified 53-source bibliographic register, the evidence extraction and locator matrix, Python analytical capacity/outage/flash/availability/cohort verification scripts and outputs, an independent discrete-time event simulator cross-check, and SVG source diagrams for Figures 1 and 2. Publisher full texts, raw database API dumps, and copyrighted abstracts are excluded; no field traffic captures or live detector experiment data were collected. Multi-licensing applies: Python scripts under code/ and figures/generate_figures.py are licensed under MIT (see LICENSE-CODE); original curated data tables, verification outputs, vector figures, and documentation are licensed under CC BY 4.0 (see LICENSE-DATA-DOCS).",
+  "description": "Reproducibility and analytical verification package accompanying the manuscript 'Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen's Infrastructure'. Contains database search strategies (data/search_strategy.csv), non-abstract metadata for the 7,002 exploratory records (data/exploratory_records.csv), the verified 53-source register documenting full-text versus abstract access (data/included_sources.csv), the curated evidence extraction and locator matrix (data/evidence_matrix.csv), Python analytical model and 0.1 s discrete-time step verification scripts and outputs (code/ and results/), and vector source diagrams for Figures 1 and 2 (figures/). Publisher full texts, raw API dumps, and copyrighted abstracts are excluded, and no empirical detector implementation or field traffic trials were conducted. Multi-licensing applies: Python scripts are released under MIT (LICENSE-CODE); original curated datasets, outputs, vector figures, and documentation are released under CC BY 4.0 (LICENSE-DATA-DOCS).",
   "creators": [
     {
       "name": "Ghurab, Al-Baraa Abdulqhani",
@@ -39,7 +39,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework/releases/tag/v2.1.0",
+      "identifier": "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework/releases/tag/v2.2.0",
       "relation": "isSupplementTo",
       "scheme": "url",
       "resource_type": "software"

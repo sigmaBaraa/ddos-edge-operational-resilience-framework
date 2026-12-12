@@ -1,21 +1,21 @@
 """
-Generate clean vector SVG sources for Figures 1 and 2 matching Manuscript V2.1
-directly from outputs/verify_capacity_v2_1_output.json.
+Generate vector SVG diagrams for Figure 1 and Figure 2 directly from
+results/analytical_checks.json.
 
-Default run writes figures/Figure_1.svg and figures/Figure_2.svg using Python stdlib only.
-Pass --png-dir <dir> (requires pymupdf and pillow) to also rasterize high-DPI PNG previews.
+Default run writes figures/figure1_architecture.svg and
+figures/figure2_outage_timeline.svg using the Python standard library.
+Pass --png-dir <dir> (requires pymupdf and pillow) to also render 1200-DPI PNGs.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import os
 import re
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-MATH_JSON = BASE_DIR / "outputs" / "verify_capacity_v2_1_output.json"
+MATH_JSON = BASE_DIR / "results" / "analytical_checks.json"
 FIG_DIR = BASE_DIR / "figures"
 
 with open(MATH_JSON, "r", encoding="utf-8") as f:
@@ -24,7 +24,7 @@ with open(MATH_JSON, "r", encoding="utf-8") as f:
 CP = M["fig2_checkpoints"]
 FONT = "DejaVu Sans, Arial, Helvetica, sans-serif"
 
-SVG_SUB_RE = re.compile(r"\b(C_payload|C_pay|Q_h|c_i|x_t|B_0|H_act|T_sync)\b")
+SVG_SUB_RE = re.compile(r"\b(C_payload|C_pay|Q_h|c_i|u_i|x_t|B_0|H_act|T_sync)\b")
 
 
 def format_svg_subscripts(s: str, base_size: float, use_tspan: bool = True) -> str:
@@ -169,7 +169,7 @@ def build_figure_1_svg() -> str:
         '  <rect x="514" y="226" width="236" height="92" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>',
         "  " + txt(632, 248, "Alert Admission &amp; Coalescing", 11.4, "bold", "#1E3A8A"),
         "  " + txt(632, 266, "Fixed key and output limits", 9.8, "normal", "#1E293B"),
-        "  " + txt(632, 282, "Priority classes &amp; reserved Q_h", 9.8, "normal", "#1E293B"),
+        "  " + txt(632, 282, "Separate health quota Q_h", 9.8, "normal", "#1E293B"),
         "  " + txt(632, 298, "Count merged and suppressed alerts", 9.8, "normal", "#1E293B"),
     ]
 
@@ -288,10 +288,10 @@ def build_figure_1_svg() -> str:
 
     parts.append("  " + arrow_poly([(750, 388), (841, 388), (841, 148), (930, 148)], "#0F766E", 2.2))
     parts += [
-        '  <rect x="790" y="220" width="102" height="58" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>',
-        "  " + txt(841, 236, "mTLS Replay", 9.6, "bold", "#0F5257"),
-        "  " + txt(841, 251, "+ Durable", 9.6, "bold", "#0F5257"),
-        "  " + txt(841, 266, "ACK (cap c_i)", 9.6, "bold", "#0F5257"),
+        '  <rect x="786" y="220" width="110" height="58" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>',
+        "  " + txt(841, 236, "mTLS Replay", 9.5, "bold", "#0F5257"),
+        "  " + txt(841, 251, "+ Durable", 9.5, "bold", "#0F5257"),
+        "  " + txt(841, 266, "ACK (rate c_i ≤ u_i)", 8.8, "bold", "#0F5257"),
     ]
 
     parts.append("  " + arrow_poly([(932, 426), (868, 426), (868, 468), (422, 468), (422, 458)], "#1E3A5F", 1.7, dash="6,3"))
@@ -538,33 +538,39 @@ def build_figure_2_svg() -> str:
     return "\n".join(parts)
 
 
-def render_svg_to_png_preview(svg_path: Path, png_preview: Path, width_px: int = 1860):
+def render_svg_to_pngs(svg_path: Path, png_hires: Path, png_preview: Path, target_width_in: float = 6.0, dpi: int = 1200):
     import pymupdf
     from PIL import Image
 
     doc = pymupdf.open(str(svg_path))
     page = doc[0]
-    scale = width_px / page.rect.width
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
-    img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-    png_preview.parent.mkdir(parents=True, exist_ok=True)
-    img.save(str(png_preview), format="PNG", dpi=(300, 300), optimize=True)
+    rect = page.rect
+    scale_hi = (target_width_in * dpi) / rect.width
+    pix_hi = page.get_pixmap(matrix=pymupdf.Matrix(scale_hi, scale_hi), alpha=False)
+    img_hi = Image.frombytes("RGB", [pix_hi.width, pix_hi.height], pix_hi.samples)
+    png_hires.parent.mkdir(parents=True, exist_ok=True)
+    img_hi.save(str(png_hires), format="PNG", dpi=(dpi, dpi), optimize=True)
+
+    scale_prev = 1860.0 / rect.width
+    pix_prev = page.get_pixmap(matrix=pymupdf.Matrix(scale_prev, scale_prev), alpha=False)
+    img_prev = Image.frombytes("RGB", [pix_prev.width, pix_prev.height], pix_prev.samples)
+    img_prev.save(str(png_preview), format="PNG", dpi=(300, 300), optimize=True)
     doc.close()
+    print(f"Rendered {png_hires.name}: {img_hi.size[0]}x{img_hi.size[1]} px @ {dpi} DPI ({png_hires.stat().st_size} B)")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--png-dir", type=Path, default=None, help="Optional directory to render verification PNG previews.")
+    ap.add_argument("--png-dir", type=Path, default=None, help="Optional directory for 1200-DPI PNG and preview outputs.")
     args = ap.parse_args()
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    f1_svg = FIG_DIR / "Figure_1.svg"
-    f2_svg = FIG_DIR / "Figure_2.svg"
+    f1_svg = FIG_DIR / "figure1_architecture.svg"
+    f2_svg = FIG_DIR / "figure2_outage_timeline.svg"
     f1_svg.write_text(build_figure_1_svg(), encoding="utf-8")
     f2_svg.write_text(build_figure_2_svg(), encoding="utf-8")
     print(f"Generated {f1_svg} ({f1_svg.stat().st_size} B) and {f2_svg} ({f2_svg.stat().st_size} B)")
 
     if args.png_dir is not None:
-        render_svg_to_png_preview(f1_svg, args.png_dir / "Figure_1_svg_preview.png")
-        render_svg_to_png_preview(f2_svg, args.png_dir / "Figure_2_svg_preview.png")
-        print(f"Rendered SVG verification PNGs into {args.png_dir}")
+        render_svg_to_pngs(f1_svg, args.png_dir / "Figure_1.png", args.png_dir / "Figure_1_preview.png")
+        render_svg_to_pngs(f2_svg, args.png_dir / "Figure_2.png", args.png_dir / "Figure_2_preview.png")

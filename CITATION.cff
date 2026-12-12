@@ -2,11 +2,11 @@ cff-version: 1.2.0
 title: "Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power"
 message: "If you use these supplementary records, mathematical verification scripts, or vector figures, please cite this archival release and the associated manuscript."
 type: software
-version: "2.1.0"
+version: "2.2.0"
 date-released: "2026-12-12"
-doi: "10.5281/zenodo.25117098"
+doi: "10.5281/zenodo.25121368"
 repository-code: "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework"
-url: "https://doi.org/10.5281/zenodo.25117098"
+url: "https://doi.org/10.5281/zenodo.25121368"
 license:
   - MIT
   - CC-BY-4.0

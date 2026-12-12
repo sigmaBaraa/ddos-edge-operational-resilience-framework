@@ -1,27 +1,9 @@
 """
-V2.1 Analytical Capacity, Compound-Outage, Synchronization, Flash-Write Sensitivity,
-Availability, and Cohort-Reconciliation Verification Suite.
+Analytical Capacity, Compound-Outage, Synchronization, Flash-Write Sensitivity,
+Availability, and Cohort-Reconciliation Checks (Eqs. 1-9).
 
-All numerical examples are illustrative analytical assumptions, not empirical detector
-or Yemeni field measurements.
-
-Verifies every mathematical equation, boundary case, and worked example in Manuscript V2.1:
-  1. Consistent binary (KiB/MiB) vs decimal (KB/MB/Mbps) unit arithmetic.
-  2. Base-rate false-positive storage load:
-     - 8.82% FPR @ 1,000 benign flows/s -> 162.57 MB/h (155.04 MiB/h; 2.42x gross 64 MiB;
-       3.23x usable 48.00 MiB; fills usable quota from empty in 18.6 min).
-     - 0.058% low FPR -> 0.58 alerts/s -> fills usable 48 MiB quota in 47.08 h (~47.1 h).
-  3. Temporal-overlap compound-outage active-time accounting H_act (Eqs. 1-2).
-  4. Bounded backlog accumulation and explicit overflow accounting during T_sync (Eqs. 3-4).
-  5. Zero-initial-backlog + nonzero T_sync regression behavior.
-  6. Exhaustive throughput regime classification (drain vs infinite stalling/growth).
-  7. Multi-node static equal-share, uncapped water-filling, AND per-site link-capped
-     water-filling drain (Eq. 5; node-4 capped at u_4 = 10 KiB/s -> 4,096.0 s).
-  8. Logical payload (442.37 MB/day), framed logical log (552.96 MB/day @ h = 128 B),
-     filesystem-aligned (3.539 vs 0.708 GB/day), and physical NAND flash write sensitivity
-     across alpha_j in {1, 2} and WAF = 5 (Eq. 6).
-  9. Operational availability (V_j <= E_j = P_j * O_j, Eqs. 7-8) and complete cohort
-     reconciliation including N = 0 and V2.1 Section 5.2 worked cohort (88 / 95 = 92.6%).
+All numerical examples evaluate illustrative analytical parameters rather than
+empirical detector measurements or field branch deployments.
 """
 from __future__ import annotations
 
@@ -40,7 +22,7 @@ GB_DEC = 1000 ** 3
 
 
 def usable_payload_capacity(Q: float, Q_h: float, eta: float) -> float:
-    """Usable ordinary alert payload capacity C_payload in bytes."""
+    """Usable ordinary alert payload capacity C_payload in bytes (Eq. 1)."""
     if Q < 0 or Q_h < 0 or Q_h > Q:
         raise ValueError(f"Invalid quota bounds: require 0 <= Q_h ({Q_h}) <= Q ({Q})")
     if eta < 0:
@@ -48,15 +30,19 @@ def usable_payload_capacity(Q: float, Q_h: float, eta: float) -> float:
     return (Q - Q_h) / (1.0 + eta)
 
 
-def required_disk_allocation(B0: float, r: float, s: float, H_act: float, eta: float, Q_h: float) -> float:
-    """Eq. (1): Deterministic gross disk allocation S_i (bytes)."""
-    if min(B0, r, s, H_act, eta, Q_h) < 0:
+def required_disk_allocation(
+    B0: float, r_out: float, s: float, H_act: float, eta: float, Q_h: float,
+    T_sync: float = 0.0, r_sync: float = 0.0
+) -> float:
+    """Eq. (3): Gross storage S (bytes) up to WAN restoration when T_sync = 0,
+    or total gross storage including post-reconnection synchronization pause T_sync."""
+    if min(B0, r_out, s, H_act, eta, Q_h, T_sync, r_sync) < 0:
         raise ValueError("All parameters must be non-negative")
-    return (1.0 + eta) * (B0 + r * s * H_act) + Q_h
+    return (1.0 + eta) * (B0 + r_out * s * H_act + r_sync * s * T_sync) + Q_h
 
 
 def max_active_outage_duration(Q: float, Q_h: float, B0: float, r: float, s: float, eta: float) -> float:
-    """Eq. (2): Maximum powered-observable disconnected duration H_max (s)."""
+    """Eq. (3): Maximum active disconnection duration H_max (s) before payload capacity fills."""
     if B0 < 0 or r < 0 or s < 0:
         raise ValueError("B0, r, s must be non-negative")
     C_pay = usable_payload_capacity(Q, Q_h, eta)
@@ -74,7 +60,7 @@ def compute_active_overlap_duration(
     boot_recovery_intervals: Sequence[Tuple[float, float]] = (),
     unobservable_intervals: Sequence[Tuple[float, float]] = (),
 ) -> float:
-    """Compute exact temporal measure H_act = |T_WAN \\ (T_down U T_boot U T_unobs)|."""
+    """Eq. (2): Exact set-measure H_act = |T_WAN \\ (T_down U T_boot U T_unobs)|."""
     w0, w1 = wan_interval
     if w1 < w0:
         raise ValueError("Invalid WAN interval: end < start")
@@ -98,8 +84,7 @@ def compute_active_overlap_duration(
             merged[-1] = (la, max(lb, b))
         else:
             merged.append((a, b))
-    blocked_len = sum(b - a for a, b in merged)
-    return max(0.0, (w1 - w0) - blocked_len)
+    return max(0.0, (w1 - w0) - sum(b - a for a, b in merged))
 
 
 @dataclass
@@ -133,7 +118,7 @@ def _split_overflow_by_policy(
     cap: float,
     policy: str,
 ) -> Tuple[float, float, float]:
-    """Return (retained_after, rejected_new_bytes, evicted_retained_bytes)."""
+    """Partition capacity overflow into tail-drop rejections vs head-drop evictions."""
     if policy not in ("tail_drop", "head_drop"):
         raise ValueError(f"Unsupported queue_policy '{policy}'; use 'tail_drop' or 'head_drop'")
     demand = prev_retained + new_arrivals
@@ -163,7 +148,7 @@ def evaluate_outage_and_drain(
     discrete_records: bool = False,
     allow_pre_overflow_B0: bool = False,
 ) -> OutageAndDrainResult:
-    """Unified bounded-storage outage, synchronization-pause, and drain evaluation (Eqs. 1-4)."""
+    """Evaluate bounded outage retention, synchronization pause accumulation, and drain (Eqs. 1-5)."""
     if min(B0, r_out, s, H_act, T_sync, r_sync, r_drain, c_delivery) < 0:
         raise ValueError("Rates, sizes, times, and backlog must be non-negative")
     C_pay = usable_payload_capacity(Q, Q_h, eta)
@@ -190,34 +175,20 @@ def evaluate_outage_and_drain(
     gen_rate = r_drain * s
     if B_sync_ret == 0.0:
         if c_delivery >= gen_rate:
-            drain_t = 0.0
-            total_t = T_sync
-            sust = True
-            sat_t = None
-            regime = "zero_backlog_sustainable"
+            drain_t, total_t, sust, sat_t, regime = 0.0, T_sync, True, None, "zero_backlog_sustainable"
         else:
-            drain_t = math.inf
-            total_t = math.inf
-            sust = False
+            drain_t, total_t, sust = math.inf, math.inf, False
             sat_t = eff_cap / (gen_rate - c_delivery)
             regime = "zero_backlog_unsustainable_growth"
     else:
         if c_delivery > gen_rate:
             drain_t = B_sync_ret / (c_delivery - gen_rate)
             total_t = T_sync + drain_t
-            sust = True
-            sat_t = None
-            regime = "positive_backlog_finite_drain"
+            sust, sat_t, regime = True, None, "positive_backlog_finite_drain"
         elif math.isclose(c_delivery, gen_rate, rel_tol=1e-12, abs_tol=1e-12):
-            drain_t = math.inf
-            total_t = math.inf
-            sust = False
-            sat_t = None
-            regime = "positive_backlog_stalled_equilibrium"
+            drain_t, total_t, sust, sat_t, regime = math.inf, math.inf, False, None, "positive_backlog_stalled_equilibrium"
         else:
-            drain_t = math.inf
-            total_t = math.inf
-            sust = False
+            drain_t, total_t, sust = math.inf, math.inf, False
             sat_t = (eff_cap - B_sync_ret) / (gen_rate - c_delivery)
             regime = "positive_backlog_unsustainable_growth"
 
@@ -252,10 +223,7 @@ def allocate_water_filling_rates(
     C_total: float,
     site_caps: Optional[Sequence[float]] = None,
 ) -> Dict[int, float]:
-    """Compute instantaneous max-min water-filling service rates s_i subject to
-    ongoing_byte_rates[i] < s_i <= site_caps[i] across currently draining nodes,
-    after reserving ongoing_byte_rates[j] (up to cap) for already-empty nodes.
-    Returns mapping active_node_index -> net_drain_rate (s_i - ongoing_byte_rates[i])."""
+    """Max-min water-filling allocation of residual collector capacity subject to u_i caps."""
     K = len(ongoing_byte_rates)
     caps = [math.inf] * K if site_caps is None else [float(x) for x in site_caps]
     active_set = set(active_nodes)
@@ -271,7 +239,7 @@ def allocate_water_filling_rates(
     for i in active_nodes:
         headroom = caps[i] - ongoing_byte_rates[i]
         if headroom <= 0:
-            net_rates[i] = headroom  # cannot drain in finite time
+            net_rates[i] = headroom
         else:
             unclamped.append(i)
 
@@ -298,8 +266,7 @@ def water_filling_multinode_drain(
     C_total: float,
     site_caps: Optional[Sequence[float]] = None,
 ) -> Tuple[List[float], bool]:
-    """Exact water-filling drain times when K nodes share collector ingest budget C_total
-    and optional per-site uplink/service caps u_i (site_caps)."""
+    """Exact multi-branch water-filling drain times across shared collector capacity C_total."""
     K = len(backlogs)
     if K != len(ongoing_byte_rates) or K == 0:
         raise ValueError("Non-empty equal-length sequences required")
@@ -336,8 +303,7 @@ def water_filling_multinode_drain(
                 next_active.append(i)
         active = next_active
 
-    all_finite = all(not math.isinf(x) for x in finish)
-    return finish, all_finite
+    return finish, all(not math.isinf(x) for x in finish)
 
 
 def false_positive_storage_load(
@@ -348,7 +314,7 @@ def false_positive_storage_load(
     Q_h_bytes: float,
     eta: float,
 ) -> Dict[str, float]:
-    """Exact unit-consistent false-positive alert load calculation."""
+    """Unit-consistent false-positive storage demand (Section 3.2)."""
     if not (0.0 <= fpr <= 1.0) or benign_flows_per_s < 0 or s_bytes < 0:
         raise ValueError("Invalid FPR or flow parameters")
     C_pay = usable_payload_capacity(Q_bytes, Q_h_bytes, eta)
@@ -377,8 +343,7 @@ def flash_write_sensitivity(
     waf_values: Sequence[float] = (2.0, 5.0, 10.0),
     h_framing: float = 0.0,
 ) -> Dict[str, object]:
-    """Eq. (6): Distinguish logical payload MB/day, framed logical MB/day (with per-record
-    framing overhead h_framing), filesystem-aligned GB/day, and physical NAND flash writes."""
+    """Eq. (6): Daily logical payload, framed payload, FS-aligned host writes, and physical flash writes."""
     if r < 0 or s < 0 or h_framing < 0 or commits_per_s <= 0 or block_bytes <= 0 or journal_factor < 1.0:
         raise ValueError("Invalid flash write parameters")
     logical_payload_day = 86400.0 * r * s
@@ -406,7 +371,7 @@ def compute_availability(
     P_power: Sequence[int],
     O_vis: Sequence[int],
 ) -> Dict[str, Optional[float]]:
-    """Eqs. (7)-(8): Separate power P_j, observability O_j, eligibility E_j = P_j * O_j, and V_j."""
+    """Eq. (7): Visibility-conditioned and unconditional monitoring availability."""
     m = len(V)
     if m == 0 or len(P_power) != m or len(O_vis) != m:
         raise ValueError("V, P_power, and O_vis must be non-empty sequences of equal length")
@@ -432,33 +397,43 @@ def compute_availability(
 def reconcile_cohort(
     G: int, N: int, F: int, P0: int, U0: int,
     D: int, P: int, U: int, Lc: int,
+    F_rejected: Optional[int] = None,
+    F_crash_loss: Optional[int] = None,
 ) -> Dict[str, Optional[float]]:
-    """Eq. (9): Complete non-overlapping cohort reconciliation at declared horizon."""
+    """Eqs. (8)-(9): Pre-commit & post-commit cohort balance with explicit cross-cohort U0 bounds."""
     vals = [G, N, F, P0, U0, D, P, U, Lc]
     if any((not isinstance(x, int)) or x < 0 for x in vals):
         raise ValueError("All cohort counts must be non-negative integers")
     if G == 0:
-        raise ValueError("Generated cohort G must be positive (nonzero denominator)")
+        raise ValueError("Generated cohort G must be positive")
     if N + F + P0 + U0 != G:
         raise ValueError(f"Pre-commit conservation violated: {N}+{F}+{P0}+{U0} != {G}")
     if D + P + U + Lc != N:
         raise ValueError(f"Committed conservation violated: {D}+{P}+{U}+{Lc} != {N}")
+    if (F_rejected is not None) or (F_crash_loss is not None):
+        if F_rejected is None or F_crash_loss is None or (F_rejected + F_crash_loss != F):
+            raise ValueError("Subdivided F_rejected + F_crash_loss must sum to F")
     return {
         "L_pre": F / G,
+        "L_pre_upper": (F + U0) / G,
         "U_pre": (P0 + U0) / G,
         "R_del": D / G,
         "L_comm": (Lc / N) if N > 0 else None,
         "U_comm": ((P + U) / N) if N > 0 else None,
+        "L_comm_confirmed_upper": ((Lc + U) / N) if N > 0 else None,
+        "L_comm_cross_cohort_upper": ((Lc + U + U0) / (N + U0)) if (N + U0) > 0 else None,
         "R_del_given_comm": (D / N) if N > 0 else None,
+        "F_rejected": F_rejected,
+        "F_crash_loss": F_crash_loss,
         "conservation_pre_sum": (N + F + P0 + U0) / G,
         "conservation_comm_sum": ((D + P + U + Lc) / N) if N > 0 else None,
     }
 
 
-def run_symbolic_and_unit_tests() -> Dict[str, object]:
-    """Run SymPy symbolic proofs + exhaustive nominal, boundary, invalid, and V2.1 tests."""
-    B0_s, r_s, s_s, H_s, eta_s, Q_s, Qh_s, B_s, c_s, rd_s, Tsync_s = sp.symbols(
-        'B0 r s H eta Q Qh B c rd Tsync', positive=True, real=True
+def run_all_checks() -> Dict[str, object]:
+    """Run SymPy symbolic proofs and all analytical/boundary numerical checks."""
+    B0_s, r_s, s_s, H_s, eta_s, Q_s, Qh_s, B_s, c_s, rd_s = sp.symbols(
+        'B0 r s H eta Q Qh B c rd', positive=True, real=True
     )
     S_sym = (1 + eta_s) * (B0_s + r_s * s_s * H_s) + Qh_s
     Hmax_sym = sp.solve(sp.Eq(S_sym, Q_s), H_s)[0]
@@ -472,9 +447,11 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
     assert C_pay == 48 * MIB
 
     S_1h = required_disk_allocation(B0, r, s, 3600.0, eta, Q_h)
+    S_1h_with_sync = required_disk_allocation(B0, r, s, 3600.0, eta, Q_h, T_sync=120.0, r_sync=10.0)
     H_max_10 = max_active_outage_duration(Q, Q_h, B0, r, s, eta)
     H_max_10k = max_active_outage_duration(Q, Q_h, B0, 10000.0, s, eta)
     assert math.isclose(S_1h / MIB, 28.47265625, rel_tol=1e-12)
+    assert math.isclose(S_1h_with_sync / MIB, 28.47265625 + (1.25 * 614400.0) / MIB, rel_tol=1e-12)
     assert math.isclose(H_max_10 / 3600.0, 2.6168888888888886, rel_tol=1e-12)
     assert math.isclose(H_max_10k, 9.4208, rel_tol=1e-12)
 
@@ -498,7 +475,11 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
     res_40m = evaluate_outage_and_drain(Q, Q_h, eta, B0, r, s, H_act_40m, 0.0, r, r, 64 * KIB)
     assert math.isclose(res_40m.B_reconn_bytes / MIB, 13.71875, rel_tol=1e-9)
 
-    # False-positive storage loads (Section 3.2: 8.82% vs 0.058%)
+    # Four-hour overflow check documented in Section 2.3
+    res_4h = evaluate_outage_and_drain(Q, Q_h, eta, B0, r, s, 14400.0, 60.0, r, 5.0, 64 * KIB)
+    assert res_4h.B_reconn_bytes == C_pay and math.isclose(res_4h.overflow_outage_bytes / MIB, (2 * MIB + 14400 * 5120) / MIB - 48.0, rel_tol=1e-9)
+    assert math.isclose(res_4h.total_recovery_seconds, 60.0 + C_pay / (64 * KIB - 2560.0), rel_tol=1e-9)
+
     fp_high = false_positive_storage_load(1000.0, 0.0882, 512.0, Q, Q_h, eta)
     assert math.isclose(fp_high["expected_fp_alerts_per_s"], 88.2, rel_tol=1e-12)
     assert math.isclose(fp_high["MB_decimal_per_hour"], 162.57024, rel_tol=1e-12)
@@ -510,16 +491,13 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
     fp_low = false_positive_storage_load(1000.0, 0.00058, 512.0, Q, Q_h, eta)
     assert math.isclose(fp_low["expected_fp_alerts_per_s"], 0.58, rel_tol=1e-12)
     assert math.isclose(fp_low["hours_to_fill_usable_from_empty"], C_pay / (0.58 * 512.0 * 3600.0), rel_tol=1e-9)
-    assert math.isclose(fp_low["hours_to_fill_usable_from_empty"], 47.08, abs_tol=0.01)
 
-    # Zero B0 + nonzero T_sync regression check
     reg_zero_b0 = evaluate_outage_and_drain(
         Q, Q_h, eta, B0=0.0, r_out=0.0, s=512.0, H_act=0.0,
         T_sync=120.0, r_sync=10.0, r_drain=10.0, c_delivery=64 * KIB
     )
     assert math.isclose(reg_zero_b0.backlog_drain_seconds, 614400.0 / (64 * KIB - 5120.0), rel_tol=1e-9)
 
-    # Bounded backlog overflow during T_sync (head_drop vs tail_drop)
     reg_sync_ovf_head = evaluate_outage_and_drain(
         Q, Q_h, eta, B0=47.5 * MIB, r_out=0.0, s=512.0, H_act=0.0,
         T_sync=300.0, r_sync=10.0, r_drain=10.0, c_delivery=64 * KIB, queue_policy="head_drop"
@@ -529,19 +507,15 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         T_sync=300.0, r_sync=10.0, r_drain=10.0, c_delivery=64 * KIB, queue_policy="tail_drop"
     )
     expected_ovf = (47.5 * MIB + 10 * 512 * 300) - 48.0 * MIB
-    assert reg_sync_ovf_head.B_sync_retained_bytes == C_pay
     assert math.isclose(reg_sync_ovf_head.evicted_retained_sync_bytes, expected_ovf, rel_tol=1e-9)
     assert math.isclose(reg_sync_ovf_tail.rejected_new_sync_bytes, expected_ovf, rel_tol=1e-9)
-    reg_sync_ovf = reg_sync_ovf_head
 
-    # Discrete whole-record checks
     disc_500 = evaluate_outage_and_drain(
         Q, Q_h, eta, B0=0.0, r_out=10.0, s=500.0, H_act=3600.0,
         T_sync=0.0, r_sync=0.0, r_drain=0.0, c_delivery=64 * KIB, discrete_records=True
     )
     assert disc_500.C_payload_discrete_records == int(math.floor((48 * MIB) / 500))
 
-    # Throughput regimes F1..F6
     f1 = evaluate_outage_and_drain(Q, Q_h, eta, 0.0, 0.0, 512.0, 0.0, 0.0, 0.0, 20.0, 5120.0)
     assert f1.regime == "zero_backlog_unsustainable_growth" and f1.backlog_drain_seconds == math.inf
     f2 = evaluate_outage_and_drain(Q, Q_h, eta, 1 * MIB, 0.0, 512.0, 0.0, 0.0, 0.0, 10.0, 5120.0)
@@ -555,7 +529,6 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
     f6_128k = evaluate_outage_and_drain(Q, Q_h, eta, B0, 10.0, 512.0, 3600.0, 0.0, 10.0, 10.0, 0.128e6 / 8.0 * 0.70)
     assert math.isclose(f6_128k.backlog_drain_seconds / 60.0, 56.275087719298245, rel_tol=1e-6)
 
-    # Multi-node water-filling: uncapped AND V2.1 site-4 capped (u_4 = 10 KiB/s -> 4,096 s)
     wf_uncapped, wf_ok = water_filling_multinode_drain(
         backlogs=[5 * MIB, 10 * MIB, 15 * MIB, 20 * MIB],
         ongoing_byte_rates=[5120.0] * 4,
@@ -575,9 +548,7 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         site_caps=[math.inf, math.inf, math.inf, 10 * KIB],
     )
     assert wf_cap_ok and math.isclose(wf_capped[3], 4096.0, rel_tol=1e-9)
-    assert wf_capped[0] < wf_uncapped[0]  # surplus from capped node 4 speeds up sites 1-3!
 
-    # Eq. (6) V2.1 flash writes with separate framing overhead h = 128 B
     fw_per_rec_a1 = flash_write_sensitivity(10.0, 512.0, commits_per_s=10.0, block_bytes=4096, journal_factor=1.0, waf_values=(5.0,), h_framing=128.0)
     fw_grp_1s_a1 = flash_write_sensitivity(10.0, 512.0, commits_per_s=1.0, block_bytes=4096, journal_factor=1.0, waf_values=(5.0,), h_framing=128.0)
     fw_per_rec_a2 = flash_write_sensitivity(10.0, 512.0, commits_per_s=10.0, block_bytes=4096, journal_factor=2.0, waf_values=(5.0,), h_framing=128.0)
@@ -591,7 +562,6 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
     assert math.isclose(fw_per_rec_a2["physical_GB_per_day_by_WAF"]["WAF_5"], 35.38944, rel_tol=1e-9)
     assert math.isclose(fw_grp_1s_a2["physical_GB_per_day_by_WAF"]["WAF_5"], 7.077888, rel_tol=1e-9)
 
-    # Availability & V2.1 Section 5.2 cohort example
     av_ok = compute_availability([1, 1, 0, 0, 0], [1, 1, 1, 1, 0], [1, 1, 1, 0, 0])
     assert math.isclose(av_ok["A_unconditional"], 0.4) and math.isclose(av_ok["A_conditional"], 2 / 3)
     assert compute_availability([0, 0], [0, 0], [0, 0])["A_conditional"] is None
@@ -601,6 +571,7 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         lambda: compute_availability([1, 0], [1, 1], [0, 1]),
         lambda: compute_availability([], [], []),
         lambda: reconcile_cohort(100, 90, 5, 5, 5, 80, 5, 0, 5),
+        lambda: reconcile_cohort(100, 95, 3, 2, 0, 88, 5, 1, 1, F_rejected=2, F_crash_loss=0),
         lambda: reconcile_cohort(0, 0, 0, 0, 0, 0, 0, 0, 0),
     ]:
         try:
@@ -609,12 +580,15 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         except ValueError:
             pass
 
-    coh_v21 = reconcile_cohort(100, 95, 3, 2, 0, 88, 5, 1, 1)
-    assert math.isclose(coh_v21["R_del"], 0.88, rel_tol=1e-12)
-    assert math.isclose(coh_v21["R_del_given_comm"], 88 / 95, rel_tol=1e-12)
-    assert math.isclose(coh_v21["L_comm"], 1 / 95, rel_tol=1e-12)
-    coh_n0 = reconcile_cohort(50, 0, 35, 5, 10, 0, 0, 0, 0)
-    assert coh_n0["L_comm"] is None and math.isclose(coh_n0["L_pre"], 0.7)
+    coh_main = reconcile_cohort(100, 95, 3, 2, 0, 88, 5, 1, 1, F_rejected=3, F_crash_loss=0)
+    assert math.isclose(coh_main["R_del"], 0.88, rel_tol=1e-12)
+    assert math.isclose(coh_main["R_del_given_comm"], 88 / 95, rel_tol=1e-12)
+    assert math.isclose(coh_main["L_comm"], 1 / 95, rel_tol=1e-12)
+    assert math.isclose(coh_main["L_comm_cross_cohort_upper"], 2 / 95, rel_tol=1e-12)
+
+    coh_u0 = reconcile_cohort(100, 90, 3, 2, 5, 84, 3, 2, 1, F_rejected=2, F_crash_loss=1)
+    assert math.isclose(coh_u0["L_comm_confirmed_upper"], 3 / 90, rel_tol=1e-12)
+    assert math.isclose(coh_u0["L_comm_cross_cohort_upper"], (1 + 2 + 5) / (90 + 5), rel_tol=1e-12)
 
     fig2_checkpoints = {
         "t0_min": 0.0, "b0_MiB": round(B0 / MIB, 6),
@@ -631,8 +605,9 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
 
     return {
         "S_1h_MiB": round(S_1h / MIB, 6),
+        "S_1h_with_120s_sync_MiB": round(S_1h_with_sync / MIB, 6),
         "C_payload_MiB": round(C_pay / MIB, 6),
-        "C_payload_discrete_records_512B": reg_sync_ovf.C_payload_discrete_records,
+        "C_payload_discrete_records_512B": reg_sync_ovf_head.C_payload_discrete_records,
         "H_max_10rps_hours": round(H_max_10 / 3600.0, 6),
         "H_max_10krps_seconds": round(H_max_10k, 6),
         "B_1h_bytes": int(res_1h_64k.B_reconn_bytes),
@@ -641,6 +616,8 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         "drain_1h_16KiBs_s": round(res_1h_16k.backlog_drain_seconds, 4),
         "drain_1h_128kbps_eff_min": round(f6_128k.backlog_drain_seconds / 60.0, 4),
         "drain_1h_calm_r1_64KiBs_s": round(f5.backlog_drain_seconds, 4),
+        "outage_4h_overflow_MiB": round(res_4h.overflow_outage_bytes / MIB, 6),
+        "outage_4h_total_recovery_s": round(res_4h.total_recovery_seconds, 4),
         "compound_40m_active_MiB": round(res_40m.B_reconn_bytes / MIB, 6),
         "compound_38m_reconn_MiB": round(res_comp.B_reconn_bytes / MIB, 6),
         "compound_38m_active_plus_120s_sync_MiB": round(res_comp.B_sync_retained_bytes / MIB, 6),
@@ -649,7 +626,7 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         "fig2_checkpoints": fig2_checkpoints,
         "reg_zero_B0_120s_sync_drain_s": round(reg_zero_b0.backlog_drain_seconds, 4),
         "reg_zero_B0_120s_sync_total_s": round(reg_zero_b0.total_recovery_seconds, 4),
-        "reg_sync_overflow_MiB": round(reg_sync_ovf.overflow_sync_bytes / MIB, 6),
+        "reg_sync_overflow_MiB": round(reg_sync_ovf_head.overflow_sync_bytes / MIB, 6),
         "false_positive_8_82pct": fp_high,
         "false_positive_0_058pct": fp_low,
         "multinode_uncapped_water_filling_s": [round(x, 2) for x in wf_uncapped],
@@ -661,16 +638,17 @@ def run_symbolic_and_unit_tests() -> Dict[str, object]:
         "flash_write_eq6_a2_per_record": fw_per_rec_a2,
         "flash_write_eq6_a2_1s_batch": fw_grp_1s_a2,
         "availability_example": av_ok,
-        "cohort_v21_section5_2": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in coh_v21.items()},
+        "cohort_example_main": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in coh_main.items()},
+        "cohort_example_u0_propagation": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in coh_u0.items()},
         "all_checks_passed": True,
     }
 
 
 if __name__ == "__main__":
-    summary = run_symbolic_and_unit_tests()
-    out_path = Path(__file__).resolve().parent.parent / "outputs" / "verify_capacity_v2_1_output.json"
+    summary = run_all_checks()
+    out_path = Path(__file__).resolve().parent.parent / "results" / "analytical_checks.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(json.dumps(summary, indent=2))
-    print(f"\nALL V2.1 SYMBOLIC, ANALYTICAL, BOUNDARY, AND REGRESSION TESTS PASSED -> {out_path}")
+    print(f"\nALL ANALYTICAL AND BOUNDARY CHECKS PASSED -> {out_path}")

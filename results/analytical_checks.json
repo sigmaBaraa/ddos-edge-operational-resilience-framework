@@ -1,5 +1,6 @@
 {
   "S_1h_MiB": 28.472656,
+  "S_1h_with_120s_sync_MiB": 29.205078,
   "C_payload_MiB": 48.0,
   "C_payload_discrete_records_512B": 98304,
   "H_max_10rps_hours": 2.616889,
@@ -10,6 +11,8 @@
   "drain_1h_16KiBs_s": 1822.5455,
   "drain_1h_128kbps_eff_min": 56.2751,
   "drain_1h_calm_r1_64KiBs_s": 315.7165,
+  "outage_4h_overflow_MiB": 24.3125,
+  "outage_4h_total_recovery_s": 859.2195,
   "compound_40m_active_MiB": 13.71875,
   "compound_38m_reconn_MiB": 13.132812,
   "compound_38m_active_plus_120s_sync_MiB": 13.71875,
@@ -124,13 +127,33 @@
     "power_uptime_fraction": 0.8,
     "observability_fraction": 0.6
   },
-  "cohort_v21_section5_2": {
+  "cohort_example_main": {
     "L_pre": 0.03,
+    "L_pre_upper": 0.03,
     "U_pre": 0.02,
     "R_del": 0.88,
     "L_comm": 0.010526,
     "U_comm": 0.063158,
+    "L_comm_confirmed_upper": 0.021053,
+    "L_comm_cross_cohort_upper": 0.021053,
     "R_del_given_comm": 0.926316,
+    "F_rejected": 3,
+    "F_crash_loss": 0,
+    "conservation_pre_sum": 1.0,
+    "conservation_comm_sum": 1.0
+  },
+  "cohort_example_u0_propagation": {
+    "L_pre": 0.03,
+    "L_pre_upper": 0.08,
+    "U_pre": 0.07,
+    "R_del": 0.84,
+    "L_comm": 0.011111,
+    "U_comm": 0.055556,
+    "L_comm_confirmed_upper": 0.033333,
+    "L_comm_cross_cohort_upper": 0.084211,
+    "R_del_given_comm": 0.933333,
+    "F_rejected": 2,
+    "F_crash_loss": 1,
     "conservation_pre_sum": 1.0,
     "conservation_comm_sum": 1.0
   },
