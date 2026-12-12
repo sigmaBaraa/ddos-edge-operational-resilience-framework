@@ -1,0 +1,138 @@
+{
+  "S_1h_MiB": 28.472656,
+  "C_payload_MiB": 48.0,
+  "C_payload_discrete_records_512B": 98304,
+  "H_max_10rps_hours": 2.616889,
+  "H_max_10krps_seconds": 9.4208,
+  "B_1h_bytes": 20529152,
+  "B_1h_MiB": 19.578125,
+  "drain_1h_64KiBs_s": 339.7966,
+  "drain_1h_16KiBs_s": 1822.5455,
+  "drain_1h_128kbps_eff_min": 56.2751,
+  "drain_1h_calm_r1_64KiBs_s": 315.7165,
+  "compound_40m_active_MiB": 13.71875,
+  "compound_38m_reconn_MiB": 13.132812,
+  "compound_38m_active_plus_120s_sync_MiB": 13.71875,
+  "compound_38m_drain_only_s": 238.1017,
+  "compound_38m_total_recovery_s": 358.1017,
+  "fig2_checkpoints": {
+    "t0_min": 0.0,
+    "b0_MiB": 2.0,
+    "t20_power_lost_min": 20.0,
+    "b20_MiB": 7.859375,
+    "t40_power_on_min": 40.0,
+    "b40_MiB": 7.859375,
+    "t42_detect_valid_min": 42.0,
+    "b42_MiB": 7.859375,
+    "t60_wan_return_min": 60.0,
+    "b60_reconn_MiB": 13.132812,
+    "t62_sync_done_min": 62.0,
+    "b62_sync_ret_MiB": 13.71875,
+    "t_clear_min": 65.9684,
+    "drain_only_s": 238.1017,
+    "total_recovery_after_wan_s": 358.1017,
+    "C_payload_MiB": 48.0
+  },
+  "reg_zero_B0_120s_sync_drain_s": 10.1695,
+  "reg_zero_B0_120s_sync_total_s": 130.1695,
+  "reg_sync_overflow_MiB": 0.964844,
+  "false_positive_8_82pct": {
+    "expected_fp_alerts_per_s": 88.2,
+    "bytes_per_hour": 162570240.0,
+    "MB_decimal_per_hour": 162.57024,
+    "MiB_binary_per_hour": 155.0390625,
+    "ratio_vs_gross_Q": 2.4224853515625,
+    "ratio_vs_usable_C_payload": 3.22998046875,
+    "seconds_to_fill_usable_from_empty": 1114.5578231292516,
+    "minutes_to_fill_usable_from_empty": 18.57596371882086,
+    "hours_to_fill_usable_from_empty": 0.30959939531368097
+  },
+  "false_positive_0_058pct": {
+    "expected_fp_alerts_per_s": 0.58,
+    "bytes_per_hour": 1069056.0,
+    "MB_decimal_per_hour": 1.069056,
+    "MiB_binary_per_hour": 1.01953125,
+    "ratio_vs_gross_Q": 0.01593017578125,
+    "ratio_vs_usable_C_payload": 0.021240234375,
+    "seconds_to_fill_usable_from_empty": 169489.6551724138,
+    "minutes_to_fill_usable_from_empty": 2824.8275862068967,
+    "hours_to_fill_usable_from_empty": 47.08045977011494
+  },
+  "multinode_uncapped_water_filling_s": [
+    465.45,
+    814.55,
+    1047.27,
+    1163.64
+  ],
+  "multinode_capped_site4_10KiBs_s": [
+    393.85,
+    656.41,
+    787.69,
+    4096.0
+  ],
+  "multinode_static_equal_share_node4_s": 1861.82,
+  "multinode_wf_improvement_pct": 37.5,
+  "flash_write_eq6_a1_per_record": {
+    "logical_payload_MB_per_day": 442.368,
+    "logical_payload_MiB_per_day": 421.875,
+    "logical_framed_MB_per_day": 552.96,
+    "logical_framed_MiB_per_day": 527.34375,
+    "fs_aligned_GB_per_day": 3.538944,
+    "precommit_window_seconds": 0.1,
+    "physical_GB_per_day_by_WAF": {
+      "WAF_5": 17.69472
+    }
+  },
+  "flash_write_eq6_a1_1s_batch": {
+    "logical_payload_MB_per_day": 442.368,
+    "logical_payload_MiB_per_day": 421.875,
+    "logical_framed_MB_per_day": 552.96,
+    "logical_framed_MiB_per_day": 527.34375,
+    "fs_aligned_GB_per_day": 0.7077888,
+    "precommit_window_seconds": 1.0,
+    "physical_GB_per_day_by_WAF": {
+      "WAF_5": 3.538944
+    }
+  },
+  "flash_write_eq6_a2_per_record": {
+    "logical_payload_MB_per_day": 442.368,
+    "logical_payload_MiB_per_day": 421.875,
+    "logical_framed_MB_per_day": 552.96,
+    "logical_framed_MiB_per_day": 527.34375,
+    "fs_aligned_GB_per_day": 7.077888,
+    "precommit_window_seconds": 0.1,
+    "physical_GB_per_day_by_WAF": {
+      "WAF_5": 35.38944
+    }
+  },
+  "flash_write_eq6_a2_1s_batch": {
+    "logical_payload_MB_per_day": 442.368,
+    "logical_payload_MiB_per_day": 421.875,
+    "logical_framed_MB_per_day": 552.96,
+    "logical_framed_MiB_per_day": 527.34375,
+    "fs_aligned_GB_per_day": 1.4155776,
+    "precommit_window_seconds": 1.0,
+    "physical_GB_per_day_by_WAF": {
+      "WAF_5": 7.077888
+    }
+  },
+  "availability_example": {
+    "m": 5,
+    "eligible_samples": 3,
+    "A_unconditional": 0.4,
+    "A_conditional": 0.6666666666666666,
+    "power_uptime_fraction": 0.8,
+    "observability_fraction": 0.6
+  },
+  "cohort_v21_section5_2": {
+    "L_pre": 0.03,
+    "U_pre": 0.02,
+    "R_del": 0.88,
+    "L_comm": 0.010526,
+    "U_comm": 0.063158,
+    "R_del_given_comm": 0.926316,
+    "conservation_pre_sum": 1.0,
+    "conservation_comm_sum": 1.0
+  },
+  "all_checks_passed": true
+}

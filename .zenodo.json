@@ -1,0 +1,55 @@
+{
+  "title": "Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power (Manuscript V2.1)",
+  "upload_type": "software",
+  "version": "v2.1.0",
+  "publication_date": "2026-12-12",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "Reproducibility and analytical verification package accompanying the RUJBAS structured review and conceptual framework manuscript 'Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen's Infrastructure' (Version 2.1). Contains database search query logs, non-abstract metadata for the 7,002 preliminary exploratory candidates, the verified 53-source bibliographic register, the evidence extraction and locator matrix, Python analytical capacity/outage/flash/availability/cohort verification scripts and outputs, an independent discrete-time event simulator cross-check, and SVG source diagrams for Figures 1 and 2. Publisher full texts, raw database API dumps, and copyrighted abstracts are excluded; no field traffic captures or live detector experiment data were collected. Multi-licensing applies: Python scripts under code/ and figures/generate_figures.py are licensed under MIT (see LICENSE-CODE); original curated data tables, verification outputs, vector figures, and documentation are licensed under CC BY 4.0 (see LICENSE-DATA-DOCS).",
+  "creators": [
+    {
+      "name": "Ghurab, Al-Baraa Abdulqhani",
+      "affiliation": "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen",
+      "orcid": "0009-0006-7741-9573"
+    },
+    {
+      "name": "Al-Matari, Ahmed Sami Hizam",
+      "affiliation": "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen",
+      "orcid": "0009-0009-5417-1239"
+    },
+    {
+      "name": "Al-Wesabi, Muhib Nabil Ahmed",
+      "affiliation": "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen",
+      "orcid": "0009-0002-8074-0019"
+    },
+    {
+      "name": "Anaam, Abdulrahman Khaldon Abdulrazzaq",
+      "affiliation": "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen",
+      "orcid": "0009-0000-9087-1640"
+    }
+  ],
+  "keywords": [
+    "DDoS detection",
+    "lightweight machine learning",
+    "operational resilience",
+    "edge security",
+    "intermittent connectivity",
+    "Yemen",
+    "analytical verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework/releases/tag/v2.1.0",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework",
+      "relation": "isIdenticalTo",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Dual-licensed repository: Python scripts (code/*.py, figures/generate_figures.py) are released under the MIT License (LICENSE-CODE); original curated CSV datasets, verification outputs, SVG figures, and documentation are released under CC BY 4.0 (LICENSE-DATA-DOCS)."
+}

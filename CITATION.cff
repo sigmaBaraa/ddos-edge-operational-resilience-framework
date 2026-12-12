@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "Supplementary Research Materials: Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power"
+message: "If you use these supplementary records, mathematical verification scripts, or vector figures, please cite this archival release and the associated manuscript."
+type: software
+version: "2.1.0"
+date-released: "2026-12-12"
+doi: "10.5281/zenodo.25117098"
+repository-code: "https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework"
+url: "https://doi.org/10.5281/zenodo.25117098"
+license:
+  - MIT
+  - CC-BY-4.0
+authors:
+  - family-names: "Ghurab"
+    given-names: "Al-Baraa Abdulqhani"
+    email: "baraasgma@gmail.com"
+    orcid: "https://orcid.org/0009-0006-7741-9573"
+    affiliation: "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen"
+  - family-names: "Al-Matari"
+    given-names: "Ahmed Sami Hizam"
+    email: "eng.haska@gmail.com"
+    orcid: "https://orcid.org/0009-0009-5417-1239"
+    affiliation: "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen"
+  - family-names: "Al-Wesabi"
+    given-names: "Muhib Nabil Ahmed"
+    email: "moheebnabeel9@gmail.com"
+    orcid: "https://orcid.org/0009-0002-8074-0019"
+    affiliation: "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen"
+  - family-names: "Anaam"
+    given-names: "Abdulrahman Khaldon Abdulrazzaq"
+    email: "abbodana7@gmail.com"
+    orcid: "https://orcid.org/0009-0000-9087-1640"
+    affiliation: "Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen"
+keywords:
+  - DDoS detection
+  - lightweight machine learning
+  - operational resilience
+  - edge security
+  - intermittent connectivity
+  - Yemen
