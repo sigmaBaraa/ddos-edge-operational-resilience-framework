@@ -3,7 +3,7 @@
 Supplementary research materials, search records, evidence matrices, analytical verification scripts, numerical outputs, and vector figures accompanying the manuscript:
 
 > **Operational Resilience of Lightweight Machine Learning for DDoS Detection Under Intermittent Connectivity and Power: A Structured Review Motivated by Yemen’s Infrastructure**  
-> Al-Baraa Abdulqhani Ghurab\*, Ahmed Sami Hizam Al-Matari, Muhib Nabil Ahmed Al-Wesabi, Abdulrahman Khaldon Abdulrazzaq Anaam  
+> Al-Baraa Abdulqhani Ghurab\*, Ahmed Sami Hezam Almatari, Muhib Nabil Ahmed Al-Wesabi, Abdulrahman Khaldon Abdulrazzaq Anaam  
 > Department of Cybersecurity, Faculty of Engineering and Technology, Ar-Rasheed Smart University, Sana'a, Yemen  
 > Repository: https://github.com/sigmaBaraa/ddos-edge-operational-resilience-framework  
 > Archival DOI (`v2.2.0`): https://doi.org/10.5281/zenodo.25121368 (Concept DOI: https://doi.org/10.5281/zenodo.25117097)
